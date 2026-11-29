@@ -1,8 +1,20 @@
+﻿# Virtual environments
 venv/
+rag_env/
+
+# Python cache
 __pycache__/
 *.pyc
-*.pdf
-dummy.py
-chunking.py
-keyword_search.py
-pdf_reader.py
+
+# VS Code
+.vscode/
+
+# Environment files
+.env
+
+# FAISS files (future)
+*.faiss
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,5 +1,5 @@
+import faiss
 import numpy as np
-from sklearn.metrics.pairwise import cosine_similarity
 
 from embedding import model
 
@@ -7,27 +7,33 @@ from embedding import model
 def semantic_search(
     query: str,
     chunks: list[str],
-    chunk_embeddings,
-    top_k: int = 3
-):
-    # Convert user question to embedding
-    query_embedding = model.encode([query])
+    chunk_embeddings: np.ndarray,
+    top_k: int = 3,
+) -> list[dict[str, str | float]]:
+    if top_k <= 0 or not chunks:
+        return []
 
-    # Compare question with all chunk embeddings
-    similarities = cosine_similarity(
-        query_embedding,
-        chunk_embeddings
-    )[0]
+    embeddings = np.asarray(chunk_embeddings)
+    if embeddings.ndim != 2 or embeddings.shape[0] != len(chunks):
+        raise ValueError("chunk_embeddings must contain one vector per chunk")
+    if embeddings.shape[1] == 0:
+        raise ValueError("chunk_embeddings must have at least one dimension")
 
-    # Get indices of highest scores
-    top_indices = np.argsort(similarities)[::-1][:top_k]
+    vectors = np.array(embeddings, dtype=np.float32, order="C", copy=True)
+    query_embedding = np.ascontiguousarray(
+        model.encode([query], normalize_embeddings=True),
+        dtype=np.float32,
+    )
+    if query_embedding.ndim != 2 or query_embedding.shape[1] != vectors.shape[1]:
+        raise ValueError("query and chunk embeddings must have matching dimensions")
 
-    results = []
+    faiss.normalize_L2(vectors)
+    faiss.normalize_L2(query_embedding)
+    index = faiss.IndexFlatIP(vectors.shape[1])
+    index.add(vectors)
 
-    for idx in top_indices:
-        results.append({
-            "chunk": chunks[idx],
-            "score": similarities[idx]
-        })
-
-    return results
+    scores, indices = index.search(query_embedding, min(top_k, len(chunks)))
+    return [
+        {"chunk": chunks[idx], "score": float(score)}
+        for idx, score in zip(indices[0], scores[0])
+    ]
