@@ -18,3 +18,7 @@ __pycache__/
 # OS files
 .DS_Store
 Thumbs.db
+
+#test files and pdfs
+2312.10997v5.pdf
+dummy.py
