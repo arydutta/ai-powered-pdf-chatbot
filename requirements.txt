@@ -2,3 +2,5 @@ faiss-cpu
 numpy
 pypdf
 sentence-transformers
+streamlit
+ollama

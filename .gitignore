@@ -1,6 +1,7 @@
 ﻿# Virtual environments
 venv/
 rag_env/
+.venv/
 
 # Python cache
 __pycache__/
@@ -12,6 +13,9 @@ __pycache__/
 # Environment files
 .env
 
+# Temporary files
+temp.pdf
+
 # FAISS files (future)
 *.faiss
 
@@ -19,6 +23,15 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-#test files and pdfs
+# Test files and sample PDFs
 2312.10997v5.pdf
 dummy.py
+blank_test_pdf.pdf
+sample_test_document.pdf
+sample.txt
+
+# Streamlit cache
+.streamlit/
+
+# Jupyter
+.ipynb_checkpoints/
